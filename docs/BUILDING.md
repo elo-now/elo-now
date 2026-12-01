@@ -26,6 +26,28 @@ in `crates/elo-core/tests/fixtures/age-0.12.1.json` checks compatibility with
 existing X25519 records and passphrase-encrypted objects; its keys are public
 test data. This library choice does not change the age v1 wire format.
 
+## Dependency audit
+
+CI runs `python3 tools/check_dependency_audit.py --file Cargo.lock` (Python 3.11+
+and cargo-audit 0.22.2). It runs cargo-audit against the current RustSec database
+and reports every finding. Warnings remain visible; vulnerabilities block the
+check except for the narrowly verified, unaffected dependency path below.
+
+The lockfiles use curve25519-dalek 5.1.0 for Ed25519, fixing
+[RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
+The age dependency still requires curve25519-dalek 4.1.3 through x25519-dalek
+2.0.1. The advisory explicitly excludes X-only multiplication used by X25519.
+The check accepts this advisory only for those exact registry packages and
+checksums, and only when x25519-dalek is the sole direct dependent of the older
+curve package. Another dependent, source, checksum, version, advisory, or an
+invalid audit result fails the check. In particular, vulnerable 5.x versions
+are not exempt. This is not a global advisory ignore or a cryptographic patch.
+Remove this exception when age can use a fixed upstream dependency chain.
+
+The pinned stable toolchain is an additional safeguard: the affected AVX-512
+backend in curve25519-dalek 4.1.3 requires nightly Rust. The exception itself is
+based on X25519 being unaffected, not on the host running the audit.
+
 ## Desktop development
 
 From `apps/desktop`:

@@ -26,7 +26,8 @@ jobs:
         with:
           toolchain: '1.98.1'
       - run: cargo install cargo-audit --version 0.22.2 --locked
-      - run: cargo audit --file Cargo.lock
+      - run: python3 -m unittest discover -s tests -p test_dependency_audit.py -v
+      - run: python3 tools/check_dependency_audit.py --file Cargo.lock
       - run: npm --prefix apps/desktop audit --audit-level=moderate
 
   frontend:
